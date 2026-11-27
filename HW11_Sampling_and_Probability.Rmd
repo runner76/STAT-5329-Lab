@@ -1,0 +1,168 @@
+---
+title: "HW11: Sampling and Probability"
+author: "Luis Carlos Orozco STAT 5329"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 1: 
+
+Calculate the probability of the following events:
+
+a) A standard normally distributed variable is larger than 3:
+
+```{r}
+# Verifying output with relative frequency/mean test
+# This test fails as the probabilities are equally distributed
+n <- seq(-5, 5, by = 0.0001)
+x <- sample(n, 100000, replace = TRUE)
+cat(paste0("P(Z > 3) = ", round(mean(x > 3), digits=6)))
+
+# Adding a gaussian probabilities-distribution vector below
+gaussian_prob <- dnorm(seq(-5, 5, length.out = 100001), 0, 1)
+x <- sample(n, 100001, replace = TRUE, prob = gaussian_prob)
+# Output improves once gaussian probability is taken into account
+cat(paste0("P(Z > 3) = ", round(mean(x > 3), digits=6)))
+
+# Verifying output with rnorm/mean test
+y <- rnorm(100000, 0, 1)
+cat(paste0("P(Z > 3) = ", round(mean(y > 3), digits=6)))
+
+# Verifying output with 1 - pnorm test
+z = 1 - pnorm(3)
+cat(paste0("P(Z > 3) = ", round(z, digits=6)))
+```
+
+b) A normally distributed variable with a mean of 35 and a standard deviation of 6 is smaller than 42
+
+```{r}
+x <- (pnorm(42, mean = 35, sd = 6))
+cat(paste0("P(Z < 42) = ", round(x, digits=6)))
+```
+
+c) Getting 8 out of 10 successes in a binomial distribution with a success probability of 0.8
+
+```{r}
+x = 8
+prob_bin = dbinom(x, size = 10, prob = 0.8)
+cat(paste0("P(X = 8) = ", prob_bin))
+```
+
+d) X = 0.9 when X has the continuous uniform distribution from -1 to 1. Hint: use
+theory; R code is not needed
+
+The probability of 0.8 is always zero because there are infinitely many possible values within any range, 
+
+e) X > 6.5 in a chi-square distribution with 2 degrees of freedom
+
+```{r}
+x = rchisq(10000, 2)
+cat(paste0("P(X > 6,5) = ", mean(x > 6.5)))
+```
+
+## Question 2:
+
+A rule of thumb is that 5% of the normal distribution lies outside an interval approximately
+(more or less) 2 standard deviations about the mean, where standard deviation is the standard deviation. What are the limits
+corresponding to 10% and 1%? 
+
+Verify those results by generating a large data set from the normal distribution:
+
+```{r}
+# 10% of the normal distribution corresponds to alpha= 5, 1% corresponds to alpha = .5
+
+# Verifying corresponding standard deviations for alpha = 5 and alpha = .5 with qnorm()
+x = qnorm(0.05)
+cat(paste0("standard deviation(alpha = 5) = ", round(x, digits=6)))
+
+x = qnorm(0.005)
+cat(paste0("standard deviation(alpha = 0.5) = ", round(x, digits=6)))
+
+#Generate a standard normal distribution and verify the standard deviation probabilities
+x = rnorm(10000, 0, 1)
+
+# 10% upper-limit
+cat(paste0("P(Z > 1.644854) = ", round(mean(x > 1.644854), digits=6)))
+# 1% upper-limit
+cat(paste0("P(Z > 2.575829) = ", round(mean(x > 2.575829), digits=6)))
+```
+
+The standard deviations corresponding to 10% and 1% Confidence Intervals are 1.645 and 2.576 respectively.
+
+## Question 3
+
+Finding the area of a circle using the Monte Carlo method (take an arbitrary radius). Then, find an approximate value of pi
+
+```{r}
+# Arbitrary radius of the circle = 3
+
+# Utilized the following as references for this simulation due to the complexity of the topic: https://rstudio-pubs-static.s3.amazonaws.com/262998_836abbb5e2f64f3a9e172816266479de.html#/1 , https://www.analyzemath.com/calculus/Integrals/area_circle.html , https://www.geeksforgeeks.org/dsa/estimating-value-pi-using-monte-carlo/
+
+area_MC = function(n, r) {
+  
+  # Calculate the sums on the upper right segment points within the radius
+  X = runif(n, -r, r)
+  Y = runif(n, -r, r)
+  points_in = sum((X**2 + Y**2) <= r**2)
+  
+  # Deduced this portion below as the logic for obtaining the Area
+  A = (points_in / n) * (4 * r**2) # Multiply by 4 since we only have one quarter estimated
+  est_pi = 4 * points_in / n
+  circle = c(A, est_pi)
+  return (circle)
+}
+
+area_MC(500, 3)
+
+# Verification
+print(pi * 3 ** 2)
+```
+
+## Question 4
+
+a) & b)
+```{r}
+d1 = 6
+d2 = 7
+X = rchisq(1:1000, df=d1)
+Y = rchisq(1:1000, df=d2)
+
+F_dist = rf(1000, df1 = d1, df2 = d2)
+est_F = (X / d1) / (Y / d2)
+ks.test(est_F, pf, d1, d2)
+```
+c)
+```{r}
+library(ggplot2)
+qqnorm(X)
+qqline(X)
+
+qqnorm(Y)
+qqline(Y)
+
+qqnorm(F_dist)
+qqline(F_dist)
+qqnorm(est_F)
+qqline(est_F)
+```
+The greater the degrees of freedom, the closer our estimated F-Distribution gets to the real one. Regardless, the estimate is not a normal distribution and is skewed to the right.
+
+d)
+
+```{r}
+F_dist2 = rf(1000, d1, d2)
+hist(F_dist2, prob = T, main = "")
+curve(df(x, d1, d2), add = T)
+c = density(F_dist2)
+lines(c$x, c$y, col = "red")
+legend("topright", legend = c("Probability Density Distribution", "Kernel density"),
+lty = 1, col = c("black", "red"))
+
+boxplot(F_dist2)
+```
+
+

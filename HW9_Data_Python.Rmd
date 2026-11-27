@@ -1,0 +1,165 @@
+---
+title: 'Homework 9: Working with Data in Python'
+author: "Luis Carlos Orozco"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+library(reticulate)
+matplotlib = import("matplotlib")
+matplotlib$use("Agg", force = TRUE)
+knitr::opts_chunk$set(echo = TRUE, tidy=TRUE, tidy.opts=list(arrow=TRUE, indent=2), prompt=TRUE, continue = TRUE)
+```
+
+## Questions 1
+
+Collisions between birds and airplanes are a major problem, threatening passenger safety and resulting in costly repairs. During the years 1990 - 1994, researchers gathered bird remains from runways at Lihue Airport on the island of Kauai, Hawaii.
+
+* Construct a bar-plot to display the bird species data for the runway
+
+```{python,error=TRUE}
+import matplotlib.pyplot as plt
+import pandas as pd
+
+Species = []
+
+for i in range (0, 49):
+  Species.append("Zebra dove")
+
+for i in range (0, 33):
+  Species.append("Mannikin spp.")
+  
+for i in range (0, 29):
+  Species.append("Plover")
+  
+for i in range (0, 6):
+  Species.append("Barn-owl")
+  
+Species = pd.DataFrame(Species)
+
+freq = Species[0].value_counts()
+
+plt.clf()
+plt.title("Bird Species Encounters - Bar Chart", fontsize= 12)
+plt.bar(freq.index, freq.values)
+plt.show()
+```
+* Construct a pie chart to display the bird species data for the runway—Add corresponding percentage values on the pie chart
+
+```{python,error=TRUE}
+plt.clf()
+plt.title("Bird Species Encounters - Pie Chart", fontsize= 12)
+plt.pie(freq.values, labels=freq.index, autopct='%1.1f%%')
+plt.show()
+```
+
+* Create a data frame with two columns species and frequency
+
+```{python,error=TRUE}
+#Dictionary
+birds = {"Species": ["Zebra dove", "Mannikin spp.", "Plover", "Barn-owl"], "Frequency": [49, 33, 29, 6]}
+birds = pd.DataFrame(birds)
+birds
+```
+
+* Without creating a new data frame, add a row containing a species as sparrow and frequency as 23
+
+```{python,error=TRUE}
+new_bird = ["Sparrow", 23]
+birds.loc[4] = new_bird
+birds
+```
+
+* Without creating a new data frame, add a column containing the percentages of five species
+
+```{python,error=TRUE}
+birds["Percentages"] = birds.Frequency / birds.Frequency.sum()
+birds
+```
+
+* Write a code to save the data frame in a csv file
+
+```{python,error=TRUE}
+birds.to_csv("Birds_Encounters.csv", index=False)
+```
+
+## Questions 2
+
+Suppose we had a survey among the university students to check the grade distribution in the statistical programming class. We selected few students randomly who took this course and asked their grades.
+
+* Import this data set into Python. **Note:** the excel file does not have any column name. (You may use x = x.astype(“category”) to make column x as a categorical variable)
+
+```{python,error=TRUE}
+grade = pd.read_excel("Grade.xlsx", engine='openpyxl', header = None)
+grade = grade.astype("category")
+grade = pd.DataFrame(grade)
+```
+
+* Find the frequency distribution to summarize the data and explain
+
+```{python,error=TRUE}
+freq = grade[0].value_counts()
+freq
+```
+**Majority of students attained B grades on the course, around 38% of the students obtained either A or C, and 11% failed the course (hope this is not my case lol)**
+
+* Make a bar chart to graphically represent the data
+
+```{python,error=TRUE}
+plt.clf()
+plt.title("Grades - Bar Chart", fontsize= 12)
+plt.bar(freq.index, freq.values)
+plt.show()
+```
+
+* Suppose we want to convert the categorical data (grade) to a numerical variable for further statistical analysis. What is the average grade if A to D is labeled as 4 to 1?
+
+```{python,error=TRUE}
+grade_numerical = grade
+grade_numerical[0].replace(['A','B', 'C', 'D'], [4, 3, 2, 1], inplace=True)
+grade_numerical = grade_numerical.astype('int')
+grade_numerical.describe()
+```
+
+The average grade is 2.75 if the labels were respectively renamed to 4-1.
+
+```{python,error=TRUE}
+combined_grades = pd.concat([grade, grade_numerical], ignore_index=True, axis=1)
+combined_grades.to_csv("Grades.csv", index=False)
+```
+
+# Questions 3
+
+* Import Titanic.csv data set into Python.
+
+```{python,error=TRUE}
+titanic = pd.read_csv("Titanic.csv")
+titanic
+```
+
+```{python,error=TRUE}
+freq_class = titanic['CLASS'].value_counts()
+freq_age = titanic["AGE"].value_counts()
+freq_sex = titanic["SEX"].value_counts()
+freq_survive = titanic["SURVIVE"].value_counts()
+```
+
+* Make a cross table to see the survival history of different classes excluding crew members
+
+```{python,error=TRUE}
+surv_hist = pd.crosstab(titanic['CLASS'], titanic['SURVIVE'])
+surv_hist = surv_hist.drop('Crew')
+surv_hist
+```
+
+\hfill\break
+* Make a cross table to see the age and sex composition of different classes excluding crew members  
+
+```{python,error=TRUE}
+age_sex = pd.crosstab(titanic['CLASS'], [titanic['AGE'], titanic['SEX']])
+age_sex = age_sex.drop('Crew')
+age_sex
+```
+
+

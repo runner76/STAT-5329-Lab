@@ -1,0 +1,115 @@
+---
+title: "HW13_Hypothesis_Testing"
+author: "Luis Carlos Orozco"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 1
+
+Test the following hypothesis:
+
+```{r}
+emp_level_z_test_proportion <- function(n = 100, R = 10000, p = 0.4, alpha = 0.05) {
+  p0 <- p # p0: hypothesized value of p
+  if (n * p0 >= 10 & n * (1 - p0) >= 10) {
+    cat(sprintf("By rule of thumb, sample size %d is large for p0 = %g.\n", n, p0))
+  } else {
+    cat(sprintf("By rule of thumb, sample size %d is not large for p0 = %g.\n", n, p0))
+  }
+  stat <- rep(NA, R) # stores test statistics
+  for (i in 1:R) {
+    X <- rbinom(n = n, size = 1, prob = p) # data from H0
+    p_hat <- mean(X)
+    stat[i] <- (p_hat - p0)/sqrt(p0 * (1 - p0)/n) # z-statistic
+  }
+  d <- density(stat) # kernel density
+  hist(stat, xlab = "Test Statistic", prob = T, ylim = c(0, max(d$y) + 0.05), main = "")
+  
+  #Null distribution and kernel density on the histogram
+  lines(d$x, d$y, col = "red") # kernel density plot
+  curve(dnorm(x), col = "blue", add = TRUE) # null distribution
+  legend("topright", legend = c("Kernel Density", "Null Distribution"),
+  lty = 1, col = c("red", "blue"))
+  z_alpha_by_2 <- qnorm(1 - alpha/2) # critical value for two sided alternative
+  cat(sprintf("Nominal level: %g\n", alpha))
+  abline(v = z_alpha_by_2, col = "green")
+  abline(v = -z_alpha_by_2, col = "green")
+  emp_level <- mean(abs(stat) > z_alpha_by_2)
+  cat(sprintf("Ha: p != p0, Empirical level: %g\n", emp_level))
+}
+
+emp_level_z_test_proportion()
+
+Power_Z_test_proportion <- function(n = 100, R = 10000, p0 = 0.4, p = 0.5, alpha = 0.05) {
+  if (n * p0 >= 10 & n * (1 - p0) >= 10) {
+    cat(sprintf("By rule of thumb, sample size %d is large for p0 = %g.\n", n, p0))
+  } else {
+    cat(sprintf("By rule of thumb, sample size %d is not large for p0 = %g.\n", n, p0))
+  }
+  stat <- rep(NA, R) # stores test statistics
+  for (i in 1:R) {  
+    X <- rbinom(n = n, size = 1, prob = p)
+    p_hat <- mean(X)
+    stat[i] <- (p_hat - p0)/sqrt(p0 * (1 - p0)/n) # z-statistic
+  }
+  d <- density(stat) # kernel density
+  mean_Z <- (p - p0)/sqrt(p0 * (1 - p0)/n) # mean of Z-statistic under Ha
+  hist(stat, xlab = "Test Statistic", prob = T, xlim = c(min(0,
+  mean_Z) - 3, max(0, mean_Z) + 3), ylim = c(0, max(d$y) +
+  0.05), main = "")
+  # Add the null distribution and the kernel density on the histogram.
+  lines(d$x, d$y, col = "red") # kernel density plot
+  curve(dnorm(x), col = "blue", add = TRUE) # null distribution
+  z_alpha_by_2 <- qnorm(1 - alpha/2) # critical value for two sided alternative
+  cat(sprintf("Nominal level: %g\n", alpha))
+  abline(v = z_alpha_by_2, col = "green")
+  abline(v = -z_alpha_by_2, col = "green")
+  if (mean_Z < 0) 
+    legend_position <- "topright" else legend_position <- "topleft"
+    legend(legend_position, legend = c("Kernel Density", "Null Distribution"), lty = 1, col = c("red", "blue"), cex = 0.8)
+  # empirical power
+  empirical_power <- mean(abs(stat) > z_alpha_by_2)
+  cat(sprintf("Ha: mu > mu0, Empirical power: %g\n", empirical_power))
+}
+
+Power_Z_test_proportion()
+```
+
+## Question 2
+
+Two-sample pooled t-test hypothesis testing
+
+```{r}
+Power_pooled_t_test <- function(n = 30, m = 40, R = 10000, mu_x = 4, mu_y = 3, sigma = 2, alpha = 0.05) {
+  stat <- rep(NA, R) # stores the test statistics
+  for (i in 1:R) {
+    X <- rnorm(n, mu_x, sigma) # data from X
+    Y <- rnorm(m, mu_y, sigma) # data from X
+    var_x <- var(X)
+    var_y <- var(Y)
+    S_p <- sqrt(((n - 1) * var_x + (m - 1) * var_y)/(n + m - 2))
+    stat[i] <- (mean(X) - mean(Y))/(S_p * sqrt(1/n + 1/m)) # pooled t-statistic
+  }
+  d <- density(stat) # kernel density
+  mean_Z <- mean(stat) # mean of Z-statistic
+  hist(stat, xlab = "Test Statistic", prob = T, xlim = c(min(0, mean_Z) - 3, max(0, mean_Z) + 3), ylim = c(0, max(d$y) + 0.05), main = "")
+  # Add the null distribution and the kernel density on the
+  # histogram.
+  lines(d$x, d$y, col = "red") # kernel density plot
+  curve(dnorm(x), col = "blue", add = TRUE) # null distribution
+  legend("topleft", legend = c("Kernel Density", "Null Distribution"),
+  lty = 1, col = c("red", "blue"))
+  t_alpha <- qt(1 - alpha, n + m - 2) # critical value
+  abline(v = t_alpha, col = "green", lwd = 4)
+  # empirical power
+  empirical_power <- mean(stat > t_alpha)
+  cat(sprintf("Ha: mu_x > mu_y, Empirical power: %g\n", empirical_power))
+}
+  Power_pooled_t_test()
+```
+

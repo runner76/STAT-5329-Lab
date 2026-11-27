@@ -1,0 +1,75 @@
+---
+title: "HW14_Bootstrapping"
+author: "Luis Carlos Orozco"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question
+
+a) Make a histogram of the survival times. Is the distribution strongly skewed?
+
+```{r}
+X <- scan(text = "43 45 53 56 56 57 58 66 67 73 74 79 80 80 81 81 81 82 83 83
+84 88 89 91 91 92 92 97 99 99
+100 100 101 102 102 102 103 104 107 108
+109 113 114 118 121 123 126 128 137 138
+139 144 145 147 156 162 174 178 179 184
+191 198 211 214 243 249 329 380 403 511
+522 598")
+hist(X, prob = TRUE, breaks = 20, main = "", xlab = "Survival Time")
+lines(density(X))
+```
+The distribution of the survival times is indeed strongly skewed to the right.
+
+b) Bootstrap distribution of the sample mean
+
+```{r}
+B <- 1000
+n <- length(X)
+theta_hat_boot <- numeric(B)
+for (j in 1:B) {
+  X.boot <- sample(X, n, replace = TRUE) #Sample bootstrap data from Fn
+  theta_hat_boot[j] <- mean(X.boot) # Mean bootstrap samples
+}
+hist(theta_hat_boot, prob = TRUE, main = "The histogram of the bootstrap distribution of the mean.",
+xlab = "Survival Time")
+lines(density(theta_hat_boot))
+qqnorm(theta_hat_boot)
+qqline(theta_hat_boot)
+```
+
+c) The bootstrap standard deviation of the sample mean:
+
+```{r}
+sd(theta_hat_boot)
+sd(X)/sqrt(n)
+```
+
+d) Method I: Normal Confidence Interval
+
+```{r}
+alpha = 0.05
+z_alpha_by_2 = qnorm(1 - alpha/2)
+theta_n_hat = mean(X)
+var_theta_n_hat = var(theta_hat_boot) # bootstrap variance
+CI = c(theta_n_hat - z_alpha_by_2 * sqrt(var_theta_n_hat), theta_n_hat + z_alpha_by_2 * sqrt(var_theta_n_hat))
+
+CI
+
+alpha = 0.05
+L <- theta_n_hat - quantile(theta_hat_boot - theta_n_hat, 1 - alpha/2, names = F)
+U <- theta_n_hat - quantile(theta_hat_boot - theta_n_hat, alpha/2, names = F)
+
+c(L, U)
+
+t_alpha_by_2 <- qt(1 - alpha/2, n - 1)
+L <- theta_n_hat - t_alpha_by_2 * sd(X)/sqrt(n)
+U <- theta_n_hat + t_alpha_by_2 * sd(X)/sqrt(n)
+c(L, U)
+```
+

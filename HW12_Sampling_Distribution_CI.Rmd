@@ -1,0 +1,141 @@
+---
+title: "HW12_Sampling_Distribution_CI"
+author: "Luis Carlos Orozco"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 1
+
+Test the following hypothesis
+
+```{r}
+library(ggplot2)
+require(stats)
+
+n_samples = 10 # number of samples
+n = 50 # sample size
+mu = 5
+sigma = 2
+
+# first sample automatically initialized
+random_samples = matrix(data = rnorm(n, mu, sigma), nrow = 1, ncol = n)
+
+# remaining samples computed
+for (value in 2:n_samples){
+  random_samples = rbind(random_samples, rnorm(n, mu, sigma))
+}
+
+# First replication 
+mean_sd = c(mean(random_samples[1, ]), sd(random_samples[1, ]))
+means_sds = matrix(data = mean_sd, nrow = 1, ncol = 2)
+
+for (row in 2:n_samples) {
+    #cat("Mean/SD of sample", row, ": \n")
+    mean_sd = c(mean(random_samples[row, ]), sd(random_samples[row, ]))
+    means_sds = rbind(means_sds, mean_sd)
+}
+
+# Remaining replication
+i = 1
+
+while (i < 1000) {
+  # sample re-initialized
+  random_samples = matrix(data = rnorm(n, mu, sigma), nrow = 1, ncol = n)
+
+  # remaining samples computed
+  for (value in 2:n_samples){
+    random_samples = rbind(random_samples, rnorm(n, mu, sigma))
+  }
+  
+  for (row in 1:n_samples) {
+    #cat("Mean/SD of sample", row, ": \n")
+    mean_sd = c(mean(random_samples[row, ]), sd(random_samples[row, ]))
+    means_sds = rbind(means_sds, mean_sd)
+  }
+  i = i + 1
+}
+
+dimnames(means_sds) = NULL
+
+means_df = data.frame(sd = means_sds[, 2], x_bar = means_sds[, 1])
+model <- lm(sd~x_bar, means_df)
+
+ggplot(means_df,aes(x_bar, sd)) +
+  geom_point() +
+  geom_smooth(method='lm')
+```
+
+From the computed scatter plot, standard deviation is fully independent from the sample mean. There is no plausible correlation between the two variables—even though most values seem to fall near the mean of 5 and standard deviation of 2 range. # Note: Computing this response given the instructions on the homework was a complex task. Hope the scope of the question was covered successfully. An earlier attempt was first made trying to compare the sample mean and the standard error yet this was not explicitly mentioned.
+
+## Question 2
+Suppose a box contains 15 computer chips, where 6 chips are defective. Create an artificial population for those chips, and take a random sample of size n = 4 from the population.
+
+Calculate mean and standard deviation of p_hat, and check if p_hat's distribution is approximately normal or not:
+
+```{r}
+library(ggplot2)
+require(stats)
+
+p = 0.6 # Probability of success = 9 machines working / 15 machines
+n = 4 # sample size
+mu = p
+sigma = sqrt(p * (1- p))
+replication = 1000
+par(mfrow = c(2, 2))
+
+data = rbinom(n = 1500, size = 1, prob = p)
+p_hat = data/n
+
+hist(p_hat, prob = T, main = paste0("n = ", n, ", mean: ",
+round(mean(p_hat), 2), ", sd: ", round(sd(p_hat), 2),
+", th. sd: ", round(sigma/sqrt(n), 2)), breaks = 20,
+xlab = expression(hat(p)))
+curve(dnorm(x, mu, sigma/sqrt(n)), add = T)
+
+qqnorm(data)
+qqline(data)
+```
+
+## Question 3
+
+Empirically show that the denoted confidence interval has 100 (1-alpha)% coverage
+probability (or success rate) in capturing the true value of sigma squared:
+
+```{r}
+
+CI_variance_unknown.sigma = function(n = 20, CI.level = 95,
+replicate = 1000) {
+  # Degrees of Freedom
+  free = n - 1
+  # Alpha
+  alpha = 1 - CI.level/100
+  # Confidence interval for variance when sigma is unknown
+  chisq.critical.value1 = qchisq(1 - alpha/2, free)
+  chisq.critical.value2 = qchisq(alpha/2, free) # fix this according to formula UL LEVELS
+  # store CIs for plot
+  CI = matrix(NA, replicate, 2)
+  # check if CI contains variance
+  is.contain.sigma = rep(0, replicate)
+  for (i in 1:replicate) {
+    x = rchisq(n, free)
+    # CI of variance is (L, U)
+    L = (n * (sd(x) ^ 2)) / chisq.critical.value2
+    U = (n * (sd(x) ^ 2)) / chisq.critical.value1
+    CI[i, ] = c(L, U)
+    if (sigma > L & sigma < U)
+      is.contain.sigma[i] = 1
+  }
+
+  # percentage of empirical coverage
+  empirical.level = 100*mean(is.contain.sigma)
+  cat(sprintf("Theoretical Confidence level = %g%%,
+  Empirical Confidence level = %g%%. \n", CI.level, empirical.level))
+}
+CI_variance_unknown.sigma(replicate = 1000)
+```
+Unable to proceed with the empirical test with the provided results.

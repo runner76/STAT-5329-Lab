@@ -1,0 +1,335 @@
+---
+title: "HW8: Control Flow and Functions in Python"
+author: "Luis Carlos Orozco STAT 5329"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Part I: 
+
+1) Suppose y=4. I will randomly generate some values of x. Your goal is to change y to 10 if x > 5
+
+```{python, error=TRUE}
+y = 4
+
+x = 9
+
+if (x > 5):
+  y = 10
+```
+
+2) Suppose y=4. I will randomly generate some values of x. Your goal is to change y to 10 if x > 5 or x is less than or equal to 4
+
+```{python, error=TRUE}
+y = 4
+x = -1953
+
+if (x > 5) or (x <= 4):
+  y = 10
+```
+
+3) Suppose y=4 and tag=“default”. I will randomly generate some values of x. Your goal is to change y to 10 and tag to “changed” if x > 5
+
+```{python, error=TRUE}
+y = 4
+tag = "default"
+
+x = 343
+
+if (x > 5):
+  y = 10
+  tag = "changed"
+```
+
+4) Suppose y=4 and tag=“default”. I will randomly generate some values of x. Your goal is to change y to 10 and tag to “y increased” if x > 5, otherwise, change y to 2 and tag to “y decreased”
+
+```{python, error=TRUE}
+y = 4
+tag = "default"
+
+x = -34421
+
+if (x > 5):
+  y = 10
+  tag = "y increased"
+  
+else:
+  y = 2
+  tag = "y decreased"
+```
+
+5) Suppose y=4 and tag=“default”. I will randomly generate some values of x. Your goal is to change y to 10 and tag to “y increased” if x > 5. But if x is less than equal to 4, change y to 2 and tag to “y decreased”. Otherwise, keep y unchanged but change the tag to “y unchanged”
+
+```{python, error=TRUE}
+y = 4
+tag = "default"
+
+x = 4.5
+
+if (x > 5):
+  y = 10
+  tag = "y increased"
+  
+elif (x <= 4):
+  y = 2
+  tag = "y decreased"
+  
+else:
+  tag = "y unchanged"
+
+```
+
+6) Calculate the sum of vector x and store it in a variable named total. Write a Python code using a for loop (without using sum or mean function)
+
+```{python, error=TRUE}
+x = [3, 5, 2, 0, 6, -10, 4]
+total = 0
+
+for i in x:
+  total += i
+```
+
+7) Calculate the sum of the elements of x that appear before the missing value. Store the sum in a variable named total_before_NA. Write a Python code using a for loop (without using sum or mean function)
+
+```{python, error=TRUE}
+import numpy as np
+
+x = [3, 6, 7, float("nan"), -3, 0]
+total_before_NA = 0
+
+for i in x:
+  if (np.isnan(i)):
+    break
+  total_before_NA += i
+```
+
+8) Calculate the sum of the elements of x excluding the missing value. Store the sum in a variable named total_excluding_NA. Write a Python code using a for loop (without using sum or mean function)
+
+```{python, error=TRUE}
+import numpy as np
+
+x = [3, 6, 7, float("nan"), -3, 0]
+total_excluding_NA = 0
+
+for i in x:
+  if (np.isnan(i)):
+    continue
+  total_excluding_NA += i
+```
+
+9) Calculate the sum of the elements of x that appear before the missing value. Store the sum in a variable named total_before_NA. Write a Python code using a while loop (without using sum or mean function)
+
+```{python, error=TRUE}
+import numpy as np
+
+x = [3, 6, 7, float("nan"), -3, 0]
+total_before_NA = 0
+i = 0
+
+while not (np.isnan(x[i])):
+  total_before_NA += x[i]
+  i += 1
+```
+
+##Part II:
+
+1) Suppose x and y are two vectors. Write a function to check if x=y
+
+```{python, error=TRUE}
+def vector_check(x, y):
+  if (x == y):
+    return True
+  
+x = [4, 5, 6]
+y = [4, 5, 6]
+
+vector_check(x, y)
+```
+2) Suppose x and y are two vectors of length n. Write a function to check if x at i equals y at i for at least one i from n.
+
+```{python, error=TRUE}
+def value_check(x, y):
+  i = 0
+  z = []
+  
+  if (len(x) == len(y)):
+    while (i < len(x)):
+      if (x[i] == y[i]):
+        z.append(x[i])
+      i += 1
+  return z
+  
+x = [4, 3, 6]
+y = [4, 5, 6]
+
+value_check(x, y)
+
+```
+3) Suppose x is a vector. Write a function f(x,type) where the output is:
+* mean of x if type=“mean”
+* median of x if type=“median”
+* 10% trimmed mean of x if type=“trimmed”
+
+For the trimmed mean, you may use the following function:
+```{python,eval=FALSE}
+from scipy import stats
+stats.trim_mean(x, 0.1)
+```
+
+```{python,error=TRUE}
+from scipy import stats
+
+def statistics(x, type):
+  if (type == 'mean'):
+    sum = 0
+    for i in x:
+      sum += i
+    
+    return (sum / len(x))
+  
+  if (type == 'median'):
+    sort_x = sorted(x)
+    return sort_x[len(x)//2]
+  
+  if (type == 'trimmed'):
+    return stats.trim_mean(x,0.1)
+
+x = [3, 5, 6]
+
+statistics(x, 'trimmed')
+
+```
+
+4) Write a Python function with two input numbers x and y, and check whether x+y is even or odd. Check your output using few random values
+
+```{python,error=TRUE}
+def even_odd(x, y):
+  if ((x + y) % 2 == 0):
+    return "even"
+  else:
+    return "odd"
+  
+x = 3
+y = 6
+
+even_odd(x, y)
+
+```
+
+5) Write a Python function where the input is the radius of the circle, and the outputs are the diameter, circumference, and area of that circle. Check your output using few random values
+
+```{python,error=TRUE}
+import math
+
+def circle(r):
+  diameter = r * 2
+  circumference = 2 * r * math.pi
+  area = math.pi * r * r
+  
+  return diameter, circumference, area
+
+circle(4)
+
+```
+
+6) Create a function with an input integer where it will calculate all possible divisors (other than 1 and itself). Check your output using few random values
+
+```{python,error=TRUE}
+def possible_divisors(x):
+  possible_divisor = []
+  if (x != 1):
+    for i in range (2, 9):
+      if (i != x):
+        if (x % i == 0):
+          possible_divisor.append(i)
+    return possible_divisor
+
+possible_divisors(9)      
+
+```
+
+7) Write a Python function to print all prime numbers less than x. Verify your outputs using x=49 and 51
+
+```{python,eval=FALSE}
+def prime(x):
+  x = abs(x) #handle negative value
+  prime_num = []
+  n = 0
+  i = 2
+  
+  if (x > 1):
+    if (x <= 3):
+      if (x == 3):
+        return [2, 3]
+      else:
+        return [2]
+    
+    elif (x % 6 == 1) or (x % 6 == 5):
+      while (i*i < x):
+        print(i)
+        if (x % i == 0):
+          n += 1
+          continue
+        i += 1
+      if (n == 0):
+        return x
+
+prime()
+
+```
+
+8) Without using any built-in function like math.factorial() write your own function, say myFun(x), to calculate the factorial of x, where x is a non-negative integer, i.e. x = 0, 1, 2, ... Print a message if x is negative or fraction. Show your outputs for x= -5,0,5 and 15.5
+
+```{python,error=TRUE}
+def myFun(x):
+  
+  factorial = 1
+  
+  if ((x >= 0) and (isinstance(x, int) == True)):
+    if (x == 0):
+      return 0
+    for i in range (1, x + 1):
+      factorial = factorial * i
+    return factorial
+  
+  else:
+    return "X is negative/fraction."
+  
+myFun(7)
+myFun(-5)
+myFun(0)
+myFun(15.5)
+```
+
+9) Suppose you are given a vector with arbitrary length. Sequentially, print values using the following rules:
+
+* Print a value if it is less than 0.3 or more than 0.8, but skip it (do not print the value) if it is in (0.1, 0.2],
+
+* Skip the entire process (do not print any value even if it follows the first rule) if you find a value in [0.4,0.5].
+
+Write two separate Python functions using (a) for loop, and (b) while loop. Draw a random sample of size n=20 from a uniform distribution in 0 and 1 using numpy.random.uniform(low=0.0, high=1.0, size=20) and verify your outputs.
+
+```{python,eval=FALSE}
+import numpy as np
+x = np.random.uniform(low=0.0, high=1.0, size=20)
+
+print(x)
+
+def a(x):
+  for i in x:
+    if ((i >= 0.4) and (i <= 0.5)):
+        break
+    else:
+      if ((i < 0.3) or (i > 0.8)):
+        if ((i >= 0.1) and (i <= 0.2)):
+          continue
+      print(i)
+
+a(x)
+```
+
+

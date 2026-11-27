@@ -1,0 +1,38 @@
+---
+title: "Homework 6: Complex Data Visualization in R"
+author: "Luis Carlos Orozco STAT 5329"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Question 2
+
+Using ggplot2 draw a scatter plot of the diamond price against the weight of the diamond. Add the least-squares regression line and the LOESS curve on the scatter plot. Properly label observations based on the cut, color, and clarity of the diamond. Comment on how the diamond price depends on different attributes.
+
+```{r ggplot2}
+library(ggplot2)
+library(ggpubr)
+
+setwd("/Users/lcorozco/")
+data <- read.csv("diamonds.csv")
+
+data$clarity <- factor(data$clarity, levels = c("I1", "SI2", "SI1", "VS2", "VS1", "VVS2", "VVS1", "IF"))
+data$cut <- factor(data$cut, levels = c("Fair", "Good", "Very Good", "Premium", "Ideal"))
+
+ggplot(data, mapping = aes(x = carat, y = price)) + geom_point(mapping = aes(col = color, shape = clarity, size = cut)) + geom_smooth(method = lm) + stat_cor(label.x = 3) + geom_smooth(method = "loess", col = "red") + ylab("price") + xlab("carat") + theme_bw()
+```
+
+## Question 3
+
+Using pipes (%>%) write the following:
+\hfill\break
+print(exp(round(log(3.4), 2)), 7)
+
+```{r pipes}
+library(magrittr)
+3.4 %>% log() %>% round(digits = 2) %>% exp() %>% print(digits = 7)
+```

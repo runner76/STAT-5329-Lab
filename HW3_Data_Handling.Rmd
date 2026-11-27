@@ -1,0 +1,33 @@
+---
+title: "Homework 3: Data Handling"
+author: "Luis Carlos Orozco STAT 5329"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## Question 1
+
+Collisions between birds and airplanes are a major problem, threatening passenger safety and resulting in costly repairs. During the years 1990 - 1994, researchers gathered bird remains from runways at Lihue Airport on the island of Kauai, Hawaii. The data below are counts of birds found on the runway used for takeoffs from the 4 most frequently involved species:
+
+```{r species_table}
+library(knitr)
+Species <- c("Zebra dove", "Mannikin spp.", "Plover", "Barn-owl")
+Frequency <- c(49, 33, 29, 6)
+species_table <- cbind(Species, Frequency)
+kable(species_table)
+```
+
+## Including Plots
+
+You can also embed plots, for example:
+
+```{r pressure, echo=FALSE}
+plot(pressure)
+```
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
